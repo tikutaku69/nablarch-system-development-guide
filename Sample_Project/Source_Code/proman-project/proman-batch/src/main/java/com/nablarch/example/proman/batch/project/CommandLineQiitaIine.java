@@ -6,6 +6,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 public class CommandLineQiitaIine {
     public static void main(String[] args) throws IOException, InterruptedException {
         // qiitaAPIから情報取得
@@ -17,8 +20,20 @@ public class CommandLineQiitaIine {
                 .build();
         HttpResponse<String> response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
-        System.out.println(response.body());
+//        System.out.println(response.body());
 
-        System.out.println("Hello, World!");
+        ObjectMapper mapper = new ObjectMapper();
+
+        // JSON文字列 → JsonNodeに変換
+        JsonNode root = mapper.readTree(response.body());
+
+        // 配列なのでループ
+        for (JsonNode item : root) {
+            String title = item.get("title").asText();
+            String urla = item.get("url").asText();
+
+            System.out.println("title: " + title);
+            System.out.println("url: " + urla);
+        }
     }
 }
