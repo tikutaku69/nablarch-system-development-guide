@@ -12,7 +12,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class CommandLineQiitaIine {
     public static void main(String[] args) throws IOException, InterruptedException {
         // qiitaAPIから情報取得
-        String url = "https://qiita.com/api/v2/items?query=java&per_page=5";
+        String url = "https://qiita.com/api/v2/items?query=tag:java&per_page=20";
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
@@ -29,11 +29,16 @@ public class CommandLineQiitaIine {
 
         // 配列なのでループ
         for (JsonNode item : root) {
-            String title = item.get("title").asText();
-            String urla = item.get("url").asText();
+            Integer likes_count = item.get("likes_count").asInt();
+            if (likes_count < 1) {
+                continue;
+            }
 
+            String title = item.get("title").asText();
+            String qiita_url = item.get("url").asText();
             System.out.println("title: " + title);
-            System.out.println("url: " + urla);
+            System.out.println("url: " + qiita_url);
+            System.out.println("likes_count: " + likes_count);
         }
     }
 }
